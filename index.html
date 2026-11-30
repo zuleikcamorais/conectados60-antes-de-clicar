@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Antes de clicar | Conectados 60+</title>
+<style>
+:root{font:112.5%/1.55 system-ui,sans-serif;color:#192a25;background:#f7f3e9;--green:#244d3f;--line:#d4ded3}*{box-sizing:border-box}body{margin:0}header,main,footer{max-width:1080px;margin:auto;padding:0 24px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:28px;padding-bottom:26px}.brand,.step{font-weight:800;color:var(--green)}h1,h2{margin:8px 0 14px}h1{font:700 clamp(2.8rem,8vw,5rem)/1 Georgia,serif;letter-spacing:-.06em}h2{font:700 1.75rem/1.16 Georgia,serif}p{margin:0 0 16px}.muted,footer{color:#40574e}.intro{max-width:660px;margin-bottom:28px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:18px}.card{padding:clamp(18px,3vw,28px);border:1px solid var(--line);border-radius:18px;background:#fffdf8}.message,.feedback{background:#e4eee3}.bubble{padding:20px;border-radius:4px 16px 16px;background:#fff;white-space:pre-line}.step{display:flex;gap:12px;align-items:center}progress{width:85px;height:12px;accent-color:var(--green)}button{font:inherit;cursor:pointer;border:1px solid var(--green);border-radius:10px;padding:10px 16px;color:var(--green);background:#fff;min-height:48px;text-align:left}button:hover:not(:disabled){background:#e5eee3}button:focus-visible,input:focus-visible{outline:3px solid #925312;outline-offset:4px}.primary{background:var(--green);color:#fff;font-weight:720}.primary:hover:not(:disabled){background:#346653}button:disabled{opacity:.62;cursor:default}fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{font:700 1.42rem/1.15 Georgia,serif;margin:0 0 12px;padding:0}label{display:flex;align-items:flex-start;gap:12px;padding:9px 12px;margin:8px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:49px}input[type=radio]{flex:none;width:20px;height:20px;margin:4px 0;accent-color:var(--green)}.feedback{margin:16px 0;padding:14px 16px;border-radius:10px}.feedback h3{margin:0 0 6px;font-size:1.12rem}.feedback p{margin:0}footer{padding-top:24px;padding-bottom:30px}[hidden]{display:none!important}@media(max-width:720px){.grid{grid-template-columns:1fr}header,main,footer{padding-left:16px;padding-right:16px}header{padding-top:15px;padding-bottom:16px}}
+</style></head><body>
+<header><strong class="brand">Conectados 60+</strong><button id="enlarge" type="button" aria-pressed="false">Ampliar texto</button></header>
+<main><h1>Antes de clicar</h1><p class="intro muted">Pratique como reagir a mensagens suspeitas. Você vai passar por duas situações do dia a dia.</p>
+<section id="activity" aria-label="Exercício"><p class="step"><span id="number"></span><progress id="progress" max="2" aria-label="Progresso no exercício"></progress></p><div class="grid">
+<article class="card message"><h2 id="scenario" tabindex="-1"></h2><p class="muted">Mensagem fictícia</p><p class="bubble" id="message"></p><p id="hint" class="muted"></p><button id="speak" type="button" hidden>Ouvir mensagem</button></article>
+<section class="card"><form id="answers"><fieldset id="options"><legend>O que você faria?</legend><div id="choices"></div></fieldset><button id="check" class="primary" disabled>Conferir resposta</button></form><div id="feedback" class="feedback" hidden><h3 id="verdict" tabindex="-1"></h3><p id="explanation"></p></div><button id="advance" class="primary" type="button" hidden></button></section>
+</div></section><section id="result" class="card" hidden><h2 id="finish" tabindex="-1">Prática concluída</h2><p id="summary"></p><p>Se uma mensagem pedir Pix, senha ou código, faça uma pausa. Procure um contato ou aplicativo oficial por conta própria e confirme o pedido por lá.</p><button id="restart" class="primary" type="button">Praticar de novo</button></section></main>
+<footer>Exercício educativo com dados fictícios. Suas respostas ficam apenas nesta página.</footer>
+<script>
+const scenarios = [
+  {
+    title: 'Um pedido de código',
+    message: 'Central de atendimento\n“Seu cartão foi bloqueado. Envie agora o código que chegou por SMS para liberar o acesso.”',
+    hint: 'Dica: desconfie da urgência e de pedidos de códigos que chegam por mensagem.',
+    choices: ['Enviar o código para resolver logo.', 'Abrir o aplicativo oficial do banco ou ligar para o número no verso do cartão.', 'Pedir ao remetente que mande um link para verificar.'],
+    correct: 1,
+    explanation: 'A urgência e o pedido de código são sinais de alerta. Abra o aplicativo do banco por conta própria ou ligue para um telefone oficial que você já conhece.'
+  },
+  {
+    title: 'Um pedido de Pix',
+    message: 'Número desconhecido\n“Oi, mãe! Troquei de número. Preciso que você faça um Pix agora. Posso te mandar a chave?”',
+    hint: '',
+    choices: ['Ligar para a pessoa usando o número que já tenho salvo.', 'Pedir uma foto pelo número novo e fazer o Pix.', 'Fazer o Pix e confirmar quando a pessoa puder falar.'],
+    correct: 0,
+    explanation: 'O número novo e a pressa merecem atenção. Ligue para a pessoa por um contato que você já conhece e só prossiga depois de confirmar o pedido.'
+  }
+];
+const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(element => [element.id, element]));
+let current = 0;
+let score = 0;
+let answered = false;
+function renderScenario(focus = false) {
+  const scenario = scenarios[current];
+  answered = false;
+  ui.number.textContent = 'Situação ' + (current + 1) + ' de ' + scenarios.length;
+  ui.progress.value = current + 1;
+  ui.scenario.textContent = scenario.title;
+  ui.message.textContent = scenario.message;
+  ui.hint.textContent = scenario.hint;
+  ui.hint.hidden = !scenario.hint;
+  ui.choices.replaceChildren();
+  scenario.choices.forEach((text, index) => {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'choice';
+    input.value = index;
+    label.append(input, document.createTextNode(text));
+    ui.choices.append(label);
+  });
+  ui.options.disabled = false;
+  ui.check.hidden = false;
+  ui.check.disabled = true;
+  ui.feedback.hidden = true;
+  ui.advance.hidden = true;
+  if (focus) ui.scenario.focus();
+}
+ui.answers.addEventListener('change', () => { ui.check.disabled = false; });
+ui.answers.addEventListener('submit', event => {
+  event.preventDefault();
+  const selection = new FormData(ui.answers).get('choice');
+  if (answered || selection === null) return;
+  answered = true;
+  const scenario = scenarios[current];
+  const correct = Number(selection) === scenario.correct;
+  if (correct) score++;
+  ui.verdict.textContent = correct ? 'Boa decisão!' : 'Veja uma decisão mais segura';
+  ui.explanation.textContent = scenario.explanation;
+  ui.feedback.hidden = false;
+  ui.options.disabled = true;
+  ui.check.hidden = true;
+  ui.advance.textContent = current + 1 < scenarios.length ? 'Ir para a segunda situação' : 'Ver meu resultado';
+  ui.advance.hidden = false;
+  ui.verdict.focus();
+});
+ui.advance.addEventListener('click', () => {
+  if (!answered) return;
+  window.speechSynthesis?.cancel();
+  if (++current < scenarios.length) {
+    renderScenario(true);
+    return;
+  }
+  ui.activity.hidden = true;
+  ui.result.hidden = false;
+  ui.summary.textContent = 'Você escolheu a ação mais segura em ' + score + ' de ' + scenarios.length + ' situações.';
+  ui.finish.focus();
+});
+ui.restart.addEventListener('click', () => {
+  current = 0;
+  score = 0;
+  ui.activity.hidden = false;
+  ui.result.hidden = true;
+  renderScenario(true);
+});
+ui.enlarge.addEventListener('click', () => {
+  const enlarged = ui.enlarge.getAttribute('aria-pressed') === 'true';
+  ui.enlarge.setAttribute('aria-pressed', String(!enlarged));
+  document.documentElement.style.fontSize = enlarged ? '' : '137.5%';
+  ui.enlarge.textContent = enlarged ? 'Ampliar texto' : 'Voltar ao tamanho padrão';
+});
+if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
+  ui.speak.hidden = false;
+  ui.speak.addEventListener('click', () => {
+    window.speechSynthesis.cancel();
+    const reading = new SpeechSynthesisUtterance(scenarios[current].message);
+    reading.lang = 'pt-BR';
+    reading.rate = .9;
+    window.speechSynthesis.speak(reading);
+  });
+}
+renderScenario();
+</script></body></html>
