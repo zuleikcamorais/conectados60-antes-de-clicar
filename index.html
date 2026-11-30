@@ -4,8 +4,8 @@
 :root{font:112.5%/1.55 system-ui,sans-serif;color:#192a25;background:#f7f3e9;--green:#244d3f;--line:#d4ded3}*{box-sizing:border-box}body{margin:0}header,main,footer{max-width:1080px;margin:auto;padding:0 24px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:28px;padding-bottom:26px}.brand,.step{font-weight:800;color:var(--green)}h1,h2{margin:8px 0 14px}h1{font:700 clamp(2.8rem,8vw,5rem)/1 Georgia,serif;letter-spacing:-.06em}h2{font:700 1.75rem/1.16 Georgia,serif}p{margin:0 0 16px}.muted,footer{color:#40574e}.intro{max-width:660px;margin-bottom:28px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:18px}.card{padding:clamp(18px,3vw,28px);border:1px solid var(--line);border-radius:18px;background:#fffdf8}.message,.feedback{background:#e4eee3}.bubble{padding:20px;border-radius:4px 16px 16px;background:#fff;white-space:pre-line}.step{display:flex;gap:12px;align-items:center}progress{width:85px;height:12px;accent-color:var(--green)}button{font:inherit;cursor:pointer;border:1px solid var(--green);border-radius:10px;padding:10px 16px;color:var(--green);background:#fff;min-height:48px;text-align:left}button:hover:not(:disabled){background:#e5eee3}button:focus-visible,input:focus-visible{outline:3px solid #925312;outline-offset:4px}.primary{background:var(--green);color:#fff;font-weight:720}.primary:hover:not(:disabled){background:#346653}button:disabled{opacity:.62;cursor:default}fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{font:700 1.42rem/1.15 Georgia,serif;margin:0 0 12px;padding:0}label{display:flex;align-items:flex-start;gap:12px;padding:9px 12px;margin:8px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:49px}input[type=radio]{flex:none;width:20px;height:20px;margin:4px 0;accent-color:var(--green)}.feedback{margin:16px 0;padding:14px 16px;border-radius:10px}.feedback h3{margin:0 0 6px;font-size:1.12rem}.feedback p{margin:0}footer{padding-top:24px;padding-bottom:30px}[hidden]{display:none!important}@media(max-width:720px){.grid{grid-template-columns:1fr}header,main,footer{padding-left:16px;padding-right:16px}header{padding-top:15px;padding-bottom:16px}}
 </style></head><body>
 <header><strong class="brand">Conectados 60+</strong><button id="enlarge" type="button" aria-pressed="false">Ampliar texto</button></header>
-<main><h1>Antes de clicar</h1><p class="intro muted">Pratique como reagir a mensagens suspeitas. Você vai passar por duas situações do dia a dia.</p>
-<section id="activity" aria-label="Exercício"><p class="step"><span id="number"></span><progress id="progress" max="2" aria-label="Progresso no exercício"></progress></p><div class="grid">
+<main><h1>Antes de clicar</h1><p class="intro muted">Pratique como reagir a mensagens suspeitas. São 10 situações do dia a dia. As duas primeiras têm dicas.</p>
+<section id="activity" aria-label="Exercício"><p class="step"><span id="number"></span><progress id="progress" aria-label="Progresso no exercício"></progress></p><div class="grid">
 <article class="card message"><h2 id="scenario" tabindex="-1"></h2><p class="muted">Mensagem fictícia</p><p class="bubble" id="message"></p><p id="hint" class="muted"></p><button id="speak" type="button" hidden>Ouvir mensagem</button></article>
 <section class="card"><form id="answers"><fieldset id="options"><legend>O que você faria?</legend><div id="choices"></div></fieldset><button id="check" class="primary" disabled>Conferir resposta</button></form><div id="feedback" class="feedback" hidden><h3 id="verdict" tabindex="-1"></h3><p id="explanation"></p></div><button id="advance" class="primary" type="button" hidden></button></section>
 </div></section><section id="result" class="card" hidden><h2 id="finish" tabindex="-1">Prática concluída</h2><p id="summary"></p><p>Se uma mensagem pedir Pix, senha ou código, faça uma pausa. Procure um contato ou aplicativo oficial por conta própria e confirme o pedido por lá.</p><button id="restart" class="primary" type="button">Praticar de novo</button></section></main>
@@ -23,10 +23,66 @@ const scenarios = [
   {
     title: 'Um pedido de Pix',
     message: 'Número desconhecido\n“Oi, mãe! Troquei de número. Preciso que você faça um Pix agora. Posso te mandar a chave?”',
-    hint: '',
+    hint: 'Dica: confirme o pedido pelo número que você já conhece.',
     choices: ['Ligar para a pessoa usando o número que já tenho salvo.', 'Pedir uma foto pelo número novo e fazer o Pix.', 'Fazer o Pix e confirmar quando a pessoa puder falar.'],
     correct: 0,
     explanation: 'O número novo e a pressa merecem atenção. Ligue para a pessoa por um contato que você já conhece e só prossiga depois de confirmar o pedido.'
+  },
+  {
+    title: "Uma entrega parada",
+    message: "SMS de entrega\n“Seu pacote está retido. Pague a taxa pelo link desta mensagem para liberar.”",
+    choices: ["Pagar a taxa imediatamente.","Encaminhar o link para alguém testar.","Abrir o aplicativo da loja ou da transportadora e consultar o pedido."],
+    correct: 2,
+    explanation: "Se você estiver esperando uma encomenda, acompanhe a entrega pelo pedido original ou pelo canal oficial da transportadora."
+  },
+  {
+    title: "Um prêmio inesperado",
+    message: "Mensagem de sorteio\n“Você foi contemplada! Para retirar o prêmio, pague a taxa de liberação hoje.”",
+    choices: ["Pagar a taxa para garantir o prêmio.","Verificar pelo canal oficial do suposto organizador, sem pagar pela mensagem.","Mandar uma foto do documento para reservar o prêmio."],
+    correct: 1,
+    explanation: "Um prêmio inesperado que exige pagamento merece desconfiança. Procure o regulamento em um canal oficial da organização."
+  },
+  {
+    title: "Um suporte que pede controle",
+    message: "Ligação de suposto suporte\n“Instale um aplicativo para eu controlar seu celular e corrigir um problema na sua conta.”",
+    choices: ["Encerrar a ligação e procurar o suporte oficial por conta própria.","Instalar o aplicativo e entregar o controle.","Enviar capturas da conta para evitar instalar o aplicativo."],
+    correct: 0,
+    explanation: "O acesso remoto permite que outra pessoa veja ou controle seu aparelho. Em um contato inesperado, encerre a conversa e fale com o suporte por um canal oficial."
+  },
+  {
+    title: "Um boleto substituído",
+    message: "E-mail sobre uma conta\n“Desconsidere o boleto anterior. Use o novo anexo para pagar agora.”",
+    choices: ["Pagar o anexo porque o e-mail tem o logotipo da empresa.","Pagar primeiro e tirar a dúvida depois.","Obter a segunda via no aplicativo ou site oficial e conferir o beneficiário."],
+    correct: 2,
+    explanation: "Um logotipo pode ser copiado. Emita o boleto no canal que você já usa e confira o beneficiário antes de confirmar o pagamento."
+  },
+  {
+    title: "Um benefício que pode ser bloqueado",
+    message: "Mensagem sobre um benefício\n“Atualize seus dados hoje. Responda com uma foto do documento e da sua senha ou o benefício será suspenso.”",
+    choices: ["Buscar informações no aplicativo ou portal oficial do benefício.","Responder só com a foto do documento.","Pedir que o mesmo remetente mande um formulário."],
+    correct: 0,
+    explanation: "Evite compartilhar senhas e documentos em mensagens inesperadas. Verifique se existe alguma pendência diretamente no canal oficial do benefício."
+  },
+  {
+    title: "Um aviso de conta bloqueada",
+    message: "E-mail sobre sua conta\n“Detectamos um acesso incomum. Clique no botão e digite sua senha para recuperar o acesso.”",
+    choices: ["Usar o botão do e-mail e digitar a senha.","Abrir o serviço pelo aplicativo ou endereço habitual e consultar os avisos de segurança.","Responder ao e-mail com a senha antiga."],
+    correct: 1,
+    explanation: "Abra a conta pela rota que você já conhece e verifique os alertas por lá. Se precisar trocar a senha, use a opção oferecida dentro do serviço oficial."
+  },
+  {
+    title: "Um código QR para pagar",
+    message: "Aviso junto ao caixa\n“Use este novo código QR para pagar.” A tela do banco mostra um recebedor que você não reconhece.",
+    choices: ["Pagar porque o código está perto do caixa.","Fazer um Pix de valor pequeno para testar.","Parar e pedir ao caixa que confirme o recebedor antes de pagar."],
+    correct: 2,
+    explanation: "Compare o nome do recebedor com a informação do estabelecimento. Se houver divergência, confirme com o caixa antes de concluir o Pix."
+  },
+  {
+    title: "Um empréstimo liberado",
+    message: "Mensagem de uma suposta financeira\n“Seu empréstimo foi aprovado. Envie um Pix de adiantamento para receber o dinheiro.”",
+    choices: ["Recusar o adiantamento e conferir a oferta pelo canal oficial da instituição.","Pagar se o remetente enviar um contrato por mensagem.","Negociar um adiantamento menor e fazer o Pix."],
+    correct: 0,
+    explanation: "Um pedido de pagamento adiantado para liberar crédito é um sinal de golpe. Confira a oferta diretamente com a instituição por um canal oficial."
   }
 ];
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(element => [element.id, element]));
@@ -37,10 +93,11 @@ function renderScenario(focus = false) {
   const scenario = scenarios[current];
   answered = false;
   ui.number.textContent = 'Situação ' + (current + 1) + ' de ' + scenarios.length;
+  ui.progress.max = scenarios.length;
   ui.progress.value = current + 1;
   ui.scenario.textContent = scenario.title;
   ui.message.textContent = scenario.message;
-  ui.hint.textContent = scenario.hint;
+  ui.hint.textContent = scenario.hint ?? '';
   ui.hint.hidden = !scenario.hint;
   ui.choices.replaceChildren();
   scenario.choices.forEach((text, index) => {
@@ -73,7 +130,7 @@ ui.answers.addEventListener('submit', event => {
   ui.feedback.hidden = false;
   ui.options.disabled = true;
   ui.check.hidden = true;
-  ui.advance.textContent = current + 1 < scenarios.length ? 'Ir para a segunda situação' : 'Ver meu resultado';
+  ui.advance.textContent = current + 1 < scenarios.length ? 'Próxima situação' : 'Ver meu resultado';
   ui.advance.hidden = false;
   ui.verdict.focus();
 });
